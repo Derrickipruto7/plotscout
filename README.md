@@ -18,6 +18,12 @@ Then open http://localhost:8000 (not needed for Codespaces). No account or API k
 
 To try it with invented features and no internet, set `PLOTSCOUT_DEMO=1` in `.env`. Demo results are labelled DEMO and are **not real data**.
 
+## Run it on GitHub Pages (no server, no install)
+
+The `docs/` folder is a complete browser-only copy of the app. In your repo go to **Settings → Pages**, set **Source: Deploy from a branch**, **Branch: main**, **Folder: /docs**, and save. After a minute it's live at `https://<your-username>.github.io/<repo>/`.
+
+In this mode your browser runs the checks itself and calls the public OpenStreetMap (Overpass), Open-Meteo and Nominatim services directly, so those services must be reachable from your network. If a network blocks them, the app says so. Try another network or your phone. When you change anything in `frontend/`, copy it into `docs/` again (`cp -r frontend/. docs/`).
+
 ## What it checks
 
 | Check | Data |

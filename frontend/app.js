@@ -126,8 +126,9 @@ $("#q").addEventListener("input", (e) => {
   if (q.length < 3) { box.hidden = true; return; }
   qTimer = setTimeout(async () => {
     try {
-      const r = await fetch("/api/geocode?q=" + encodeURIComponent(q));
-      const items = r.ok ? await r.json() : [];
+      let items = [];
+      if (S.static) { try { items = await PlotEngine.geocode(q); } catch { items = []; } }
+      else { const r = await fetch("/api/geocode?q=" + encodeURIComponent(q)); items = r.ok ? await r.json() : []; }
       box.innerHTML = "";
       if (!items.length) { box.appendChild(el("li", "", "No places found. Try the map or coordinates.")); box.hidden = false; return; }
       items.forEach((it) => {
@@ -177,9 +178,13 @@ async function runCheck() {
   const g = geom(); if (!g) return;
   showError(""); $("#loading").hidden = false; $("#btn-check").disabled = true;
   try {
-    const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ geometry: g }) });
-    let data = null; try { data = await r.json(); } catch { /* ignore */ }
-    if (!r.ok) throw new Error((data && typeof data.detail === "string" && data.detail) || "The check failed. Try again.");
+    let data;
+    if (S.static) data = await PlotEngine.check(g);
+    else {
+      const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ geometry: g }) });
+      data = null; try { data = await r.json(); } catch { /* ignore */ }
+      if (!r.ok) throw new Error((data && typeof data.detail === "string" && data.detail) || "The check failed. Try again.");
+    }
     S.result = data; renderResult(data); drawFindings(data); setHash();
   } catch (e) { showError(e.message); }
   finally { $("#loading").hidden = true; updateInfo(); }
@@ -316,9 +321,14 @@ $("#btn-help").addEventListener("click", () => $("#help").showModal());
 (async function boot() {
   renderTodo(); renderSaved();
   try {
-    const s = await (await fetch("/api/status")).json();
+    const r = await fetch("/api/status");
+    const s = r.ok ? await r.json() : null;
+    if (!s || typeof s.disclaimer !== "string") throw new Error("no server");
     S.demo = s.demo; $("#demo-pill").hidden = !s.demo; $("#legal").textContent = s.disclaimer;
-  } catch { toast("Can't reach the PlotScout server."); }
+  } catch {
+    // No PlotScout server (for example GitHub Pages): run the checks in the browser instead.
+    S.static = true; $("#legal").textContent = PlotEngine.RULES.DISCLAIMER;
+  }
   if (loadHash()) runCheck();
   else if (!localStorage.getItem("plotscout:seen")) { try { localStorage.setItem("plotscout:seen", "1"); } catch { /* ignore */ } $("#help").showModal(); }
 })();
