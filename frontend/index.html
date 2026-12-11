@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlotScout — check a plot before you pay</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='white'/%3E%3Ccircle cx='16' cy='13' r='2.6' fill='%230f766e'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">⌖</span><div><b>PlotScout</b><small>Check a plot before you pay</small></div></div>
+  <span class="demo-pill" id="demo-pill" hidden>DEMO DATA — invented features, not real</span>
+  <button class="btn ghost small" id="btn-help">How it works</button>
+</header>
+
+<div class="app">
+  <aside class="panel" id="panel">
+    <!-- 1. mark -->
+    <section class="block">
+      <h2><span class="n">1</span> Mark the plot</h2>
+
+      <div class="search">
+        <input id="q" type="search" placeholder="Search a place, e.g. Kitengela" autocomplete="off" aria-label="Search a place">
+        <ul id="q-results" class="results" hidden></ul>
+      </div>
+
+      <div class="tools">
+        <button class="tool" id="t-pin"><b>📍</b>Drop pin</button>
+        <button class="tool" id="t-draw"><b>⬠</b>Draw plot</button>
+        <button class="tool" id="t-gps"><b>◎</b>My location</button>
+      </div>
+      <div class="drawbar" id="drawbar" hidden>
+        <span id="draw-hint">Click the corners of the plot on the map.</span>
+        <span class="spacer"></span>
+        <button class="btn small" id="d-undo">Undo</button>
+        <button class="btn small primary" id="d-finish">Finish</button>
+      </div>
+
+      <details class="coords">
+        <summary>Enter coordinates</summary>
+        <div class="row">
+          <input id="coords" type="text" placeholder="-0.3031, 36.0800" aria-label="Coordinates, latitude then longitude">
+          <button class="btn small" id="coords-go">Go</button>
+        </div>
+        <p class="fine">Decimal latitude, longitude. You can also paste a Google Maps link.</p>
+      </details>
+
+      <div class="plotinfo" id="plotinfo" hidden></div>
+      <button class="btn small ghost" id="btn-clear" hidden>Clear plot</button>
+    </section>
+
+    <!-- 2. check -->
+    <section class="block">
+      <h2><span class="n">2</span> Check it</h2>
+      <button class="btn primary big full" id="btn-check" disabled>Check this plot</button>
+      <p class="fine" id="check-hint">Mark a pin or draw the boundary first. A drawn boundary gives more accurate distances than a pin.</p>
+      <p class="error" id="err" hidden></p>
+    </section>
+
+    <!-- 3. results -->
+    <section class="block" id="results" hidden>
+      <h2><span class="n">3</span> What we found</h2>
+      <div class="summary" id="summary"></div>
+      <div id="notes"></div>
+      <div id="findings"></div>
+      <h3>What was checked</h3>
+      <ul class="checks" id="checks"></ul>
+      <div class="actions">
+        <button class="btn small" id="a-report">Print / save report</button>
+        <button class="btn small" id="a-geojson">Download GeoJSON</button>
+        <button class="btn small" id="a-link">Copy link</button>
+        <button class="btn small" id="a-save">Save this check</button>
+      </div>
+    </section>
+
+    <!-- checklist -->
+    <section class="block">
+      <h2>Before you pay</h2>
+      <p class="fine">The map can't tell you who owns the land. These steps can.</p>
+      <ul class="todo" id="todo"></ul>
+    </section>
+
+    <section class="block" id="saved-block" hidden>
+      <h2>Saved checks</h2>
+      <ul class="saved" id="saved"></ul>
+    </section>
+
+    <footer class="legal" id="legal"></footer>
+  </aside>
+
+  <main class="mapwrap">
+    <div id="map" aria-label="Map"></div>
+    <div class="legend" id="legend">
+      <span><i class="sw high"></i>Serious</span><span><i class="sw review"></i>Check</span><span><i class="sw info"></i>Note</span>
+    </div>
+    <div class="loading" id="loading" hidden><div class="spin"></div><span>Checking public map data…</span></div>
+  </main>
+</div>
+
+<dialog id="help">
+  <h2>How PlotScout works</h2>
+  <p>Mark a plot, then PlotScout looks at <b>public map data</b> around it (OpenStreetMap, plus ground height) and flags things that often cause trouble for buyers:</p>
+  <ul>
+    <li>Rivers, streams, lakes and wetlands (riparian reserves)</li>
+    <li>Major roads, railways and power lines (reserves and wayleaves)</li>
+    <li>Forests, parks and other protected areas</li>
+    <li>Steep ground and low ground close to a river</li>
+  </ul>
+  <p><b>It does not show who owns the land</b> or whether a title is genuine, and map data can be missing or out of date. Distances are screening estimates, not legal widths. Always do an official land search, hire a licensed surveyor, and use an advocate.</p>
+  <form method="dialog"><button class="btn primary">Got it</button></form>
+</dialog>
+
+<div class="toasts" id="toasts"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

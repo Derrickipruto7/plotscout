@@ -1,0 +1,12 @@
+services:
+  plotscout:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - plotscout-data:/data
+    env_file:
+      - path: .env
+        required: false
+volumes:
+  plotscout-data:
